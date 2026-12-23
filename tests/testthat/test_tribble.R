@@ -431,3 +431,28 @@ test_that("zero length tibbles work", {
   )
 
 })
+
+test_that("tribble_construct handles strings with linebreaks and escaped characters", {
+  df <- data.frame(
+    x = c("foo\nbar", "baz\r\nqux", "tab\there", "quote\"'\\test", "plain"),
+    y = 1:5,
+    stringsAsFactors = FALSE
+  )
+
+  expect_equal(
+    eval(parse(text = tribble_construct(df))),
+    tibble::as_tibble(df)
+  )
+
+  factor_df <- data.frame(x = factor(c("foo\nbar", "baz")))
+  expect_equal(
+    suppressWarnings(eval(parse(text = tribble_construct(factor_df)))),
+    tibble::tibble(x = c("foo\nbar", "baz"))
+  )
+
+  single_df <- data.frame(x = "foo\nbar", stringsAsFactors = FALSE)
+  expect_equal(
+    eval(parse(text = paste(utils::capture.output(tribble_paste(single_df, output_context = console_context())), collapse = "\n"))),
+    tibble::as_tibble(single_df)
+  )
+})
