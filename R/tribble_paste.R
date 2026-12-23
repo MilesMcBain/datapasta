@@ -200,23 +200,10 @@ column_width <- function(column, column_type) {
 #'
 #' @return The number of characters wide this data would be in when rendered in text
 nchar_type <- function(df_col_row, df_col_type){
-  n_chars <- nchar(df_col_row)
-
-  if(length(df_col_type) > 1) df_col_type <- "complex" # We can't really handle it.
-
-  stringish_length <- function(df_col_row) 2 + nquote_str(df_col_row) + nslash_str(df_col_row) #2 for outer quotes +1 "\" for each quote and slash in string
-
-  add_chars <- switch(df_col_type,
-                      "integer" = 1, #for the "L",
-                      "character" = stringish_length(df_col_row),
-                      "date" = stringish_length(df_col_row),
-                      "Date" = stringish_length(df_col_row),
-                      "datetime" = stringish_length(df_col_row),
-                      "factor" = stringish_length(df_col_row),
-                      "complex" = stringish_length(df_col_row),
-                      0) #0 for other types
-  return(n_chars + add_chars)
-
+  if (is.na(df_col_row)) {
+    return(NA_real_)
+  }
+  as.numeric(nchar(render_type(df_col_row, df_col_type)))
 }
 
 #' Count the number of quotes in a string
